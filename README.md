@@ -42,7 +42,7 @@ independently of upstream.
 ## Getting the decoder
 
 Prebuilt `MPCVideoDec-fork.ax` (x64) is published on the
-[Releases](https://github.com/nanamitm/MPC-BE-standalone-filters/releases) page,
+[Releases](https://github.com/nanaka5437/MPC-BE-standalone-filters/releases) page,
 tagged `v*` (`MPCVideoDec-fork-x64.zip`). Register it like any other DirectShow filter
 (`regsvr32 MPCVideoDec-fork.ax`), or point a standalone-filters-aware player at
 it directly.
