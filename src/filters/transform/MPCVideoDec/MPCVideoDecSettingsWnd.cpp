@@ -346,7 +346,7 @@ bool CMPCVideoDecSettingsWnd::OnActivate()
 	m_cbFormat[PixFmt_Y416].Create(L"Y416", dwStyle | BS_AUTOCHECKBOX, rect, this, IDC_PP_SW_Y416);
 	y += 20;
 	CalcTextRect(rect, x2 + control_w * 3, y, control_w2);
-	m_cbFormat[PixFmt_YUV444P16].Create(L"YUV444P16", dwStyle | BS_AUTOCHECKBOX, rect, this, IDC_PP_SW_Y416);
+	m_cbFormat[PixFmt_YUV444P16].Create(L"YUV444P16", dwStyle | BS_AUTOCHECKBOX, rect, this, IDC_PP_SW_YUV444P16);
 	y += 28;
 
 	CalcTextRect(rect, x1, y, label_w);
