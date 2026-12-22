@@ -13,13 +13,13 @@ does not build the MPC-BE player itself, only these filters:
 - **AudioSwitcher-fork.ax** - the audio switcher with explicit 22.2ch forwarding.
 
 The retained filter sources are synchronized through upstream commit
-`548d5969f9b210f146a5272ebd0c20e55f4555e0` (2026-12-12). This includes the
+`1656f209a50c08d40a4d286b6c74b52b26f0e8db` (2026-12-21). This includes the
 audio decoder's Opus packet-duration fix for FFmpeg's 48 kHz time base.
 Upstream's release-timer locking in the audio renderer (`b9029aeab`) is taken
 in a reworked form that does not wait for the timer callback while holding
 the render lock.
 Player-only sources and unused dependencies remain excluded. Bundled FFmpeg
-is based on upstream `9b6674327` (`n9.2-dev-1861`), with this fork's AAC/LATM
+is based on upstream `63bfc4f02` (`n9.2-dev-2252`), with this fork's AAC/LATM
 dual-mono changes retained.
 
 ## Why this exists
@@ -217,8 +217,8 @@ end-of-stream delivery of the final buffered frame.
 ## Building
 
 The bundled FFmpeg is synchronized to upstream MPC-BE commit
-`9b667432774bf1e20835c302f7fb76d01759f486` (2026-12-12), version
-`n9.2-dev-1861-ga50110f517`, with this fork's AAC dual-mono changes retained.
+`63bfc4f027683a48c6154c58c7b9477585db03dc` (2026-12-19), version
+`n9.2-dev-2252-g0fdbea2f63`, with this fork's AAC dual-mono changes retained.
 The standalone configuration keeps the external dav1d decoder disabled.
 
 This repository is trimmed to just the source these filters need (FFmpeg,

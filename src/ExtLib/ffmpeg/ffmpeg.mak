@@ -1,6 +1,6 @@
 BIN_DIR       = ../../../_bin
 SPEEX_DIR     = ../speex
-SOXR_DIR      = ../soxr
+SOXR_DIR      = ../soxr/src
 FFNVCODEC_DIR = ../nv-codec-headers/include
 UAVS3D_DIR    = ../uavs3d/source/decoder
 VVDEC_DIR     = ../vvdec/vvdec/include
@@ -494,8 +494,6 @@ SRCS_LC_B = \
 	libavcodec/sipr.c \
 	libavcodec/sipr16k.c \
 	libavcodec/snappy.c \
-	libavcodec/snow_dwt.c \
-	libavcodec/snow.c \
 	libavcodec/sp5xdec.c \
 	libavcodec/speedhq.c \
 	libavcodec/speedhqdec.c \
