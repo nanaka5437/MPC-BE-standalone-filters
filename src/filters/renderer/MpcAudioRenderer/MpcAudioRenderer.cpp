@@ -1623,9 +1623,13 @@ HRESULT CMpcAudioRenderer::Transform(IMediaSample *pMediaSample)
 	CheckPointer(m_pWaveFormatExInput, S_FALSE);
 	if (lSize < 0 || lSize % m_pWaveFormatExInput->nBlockAlign) return E_INVALIDARG;
 
-	if (rtStart != INVALID_TIME) {
-		m_rtLastReceivedSampleTimeEnd = rtStart + SamplesToTime(lSize / m_pWaveFormatExInput->nBlockAlign, m_pWaveFormatExInput) / m_dRate;
+	const REFERENCE_TIME rtDuration = SamplesToTime(lSize / m_pWaveFormatExInput->nBlockAlign, m_pWaveFormatExInput) / m_dRate;
+	if (rtStart == INVALID_TIME) {
+		// A sample without timestamps continues the previous one.
+		rtStart = m_rtLastReceivedSampleTimeEnd;
+		rtStop  = rtStart + rtDuration;
 	}
+	m_rtLastReceivedSampleTimeEnd = rtStart + rtDuration;
 
 	if (!HasRenderClient()) {
 		if (!m_pAudioClient) {
