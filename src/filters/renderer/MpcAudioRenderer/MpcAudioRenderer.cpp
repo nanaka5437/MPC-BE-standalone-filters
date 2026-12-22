@@ -462,6 +462,7 @@ HRESULT	CMpcAudioRenderer::CheckMediaType(const CMediaType *pmt)
 		const WAVEFORMATEX *pWaveFormatEx = (WAVEFORMATEX*)pmt->pbFormat;
 		const BOOL bIsBitstreamInput = IsBitstream(pWaveFormatEx);
 		if (bIsBitstreamInput) {
+			CAutoLock cRenderLock(&m_csRender);
 			hr = CreateAudioClient();
 			if (FAILED(hr)) {
 				DLog(L"CMpcAudioRenderer::CheckMediaType() - audio client initialization error");
