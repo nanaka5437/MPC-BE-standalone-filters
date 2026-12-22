@@ -57,6 +57,22 @@ HRESULT CSpatialAudioOutput::Begin(UINT32& frames, BYTE*& data)
 		m_stream->EndUpdatingAudioObjects(); m_updating = false;
 		return E_UNEXPECTED;
 	}
+	UINT32 needed = 0;
+	for (unsigned slot = 0, ch = 0; ch < MpcSpatial::Channels; ch++) {
+		if (ch == 18) continue;
+		if (m_objects[slot]) {
+			BOOL active = FALSE;
+			if (FAILED(m_objects[slot]->IsActive(&active)) || !active) {
+				m_objects[slot].Release();
+			}
+		}
+		if (!m_objects[slot]) needed++;
+		slot++;
+	}
+	if (available < needed) {
+		m_stream->EndUpdatingAudioObjects(); m_updating = false;
+		return SPTLAUDCLNT_E_NO_MORE_OBJECTS;
+	}
 	for (unsigned slot = 0, ch = 0; ch < MpcSpatial::Channels; ch++) {
 		if (ch == 18) continue; // LFE2 shares LFE1's object
 		if (!m_objects[slot]) {
