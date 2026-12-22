@@ -114,7 +114,9 @@ namespace AudioDevices
 						&& SUCCEEDED(endpoint->GetId(&pwszID))
 						&& SUCCEEDED(endpoint->OpenPropertyStore(STGM_READ, &pProps))
 						&& SUCCEEDED(pProps->GetValue(PKEY_Device_FriendlyName, &varName))) {
-					deviceList->push_back({ varName.pwszVal, pwszID });
+					if (varName.vt == VT_LPWSTR && varName.pwszVal) {
+						deviceList->push_back({ varName.pwszVal, pwszID });
+					}
 					PropVariantClear(&varName);
 				}
 
@@ -149,10 +151,11 @@ namespace AudioDevices
 				&& SUCCEEDED(endpoint->GetId(&pwszID))
 				&& SUCCEEDED(endpoint->OpenPropertyStore(STGM_READ, &pProps))
 				&& SUCCEEDED(pProps->GetValue(PKEY_Device_FriendlyName, &varName))) {
-			device = { varName.pwszVal, pwszID };
+			if (varName.vt == VT_LPWSTR && varName.pwszVal) {
+				device = { varName.pwszVal, pwszID };
+				hr = S_OK;
+			}
 			PropVariantClear(&varName);
-
-			hr = S_OK;
 		}
 
 		SAFE_RELEASE(endpoint);
