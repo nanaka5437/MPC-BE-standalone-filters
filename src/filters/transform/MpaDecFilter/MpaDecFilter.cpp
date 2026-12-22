@@ -2247,7 +2247,27 @@ HRESULT CMpaDecFilter::CheckInputType(const CMediaType* mtIn)
 	}
 	else {
 		DWORD fourcc = 0;
-		if (GetMediaSubtypeFourcc(mtIn->subtype, fourcc) && mtIn->FormatLength() >= sizeof(WAVEFORMATEX)) {
+		if (GetMediaSubtypeFourcc(mtIn->subtype, fourcc)) {
+			switch (fourcc) {
+			case WAVE_FORMAT_PS2_PCM:
+			case WAVE_FORMAT_PS2_ADPCM:
+			case FCC('NONE'):
+			case MAKEFOURCC('r','a','w',0x20):
+			case FCC('twos'):
+			case FCC('sowt'):
+			case FCC('in24'):
+			case FCC('in32'):
+			case FCC('fl32'):
+			case WAVE_FORMAT_IEEE_FLOAT:
+			case FCC('fl64'):
+				// the format block is the only description of raw PCM data
+				if (mtIn->FormatLength() < sizeof(WAVEFORMATEX) || ((WAVEFORMATEX*)mtIn->Format())->nChannels == 0) {
+					return VFW_E_TYPE_NOT_ACCEPTED;
+				}
+				break;
+			}
+		}
+		if (fourcc && mtIn->FormatLength() >= sizeof(WAVEFORMATEX)) {
 			WAVEFORMATEX* wfe = (WAVEFORMATEX*)mtIn->Format();
 
 			switch (fourcc) {
