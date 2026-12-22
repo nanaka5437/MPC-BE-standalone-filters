@@ -287,6 +287,7 @@ HRESULT CD3D11Decoder::CreateD3D11Decoder(AVCodecContext* c)
 		hr = pDeviceContext->video_device->CreateVideoDecoderOutputView(pFramesContext->texture, &viewDesc, &m_pOutputViews[i]);
 		if (FAILED(hr)) {
 			DLog(L"CD3D11Decoder::CreateD3D11Decoder() : Failed to create video decoder output views");
+			if (auto hwctx = (AVD3D11VAContext*)c->hwaccel_context) { hwctx->surface = nullptr; hwctx->surface_count = 0; }
 			return hr;
 		}
 	}
@@ -295,6 +296,7 @@ HRESULT CD3D11Decoder::CreateD3D11Decoder(AVCodecContext* c)
 	hr = pDeviceContext->video_device->CreateVideoDecoder(&desc, &decoder_config, &m_pDecoder);
 	if (FAILED(hr)) {
 		DLog(L"CD3D11Decoder::CreateD3D11Decoder() : Failed to create video decoder object");
+		if (auto hwctx = (AVD3D11VAContext*)c->hwaccel_context) { hwctx->surface = nullptr; hwctx->surface_count = 0; }
 		return hr;
 	}
 
@@ -715,6 +717,9 @@ void CD3D11Decoder::FillHWContext(AVD3D11VAContext* ctx)
 void CD3D11Decoder::AdditionaDecoderInit(AVCodecContext* c)
 {
 	AVD3D11VAContext* ctx = av_d3d11va_alloc_context();
+	if (!ctx) {
+		return;
+	}
 
 	if (m_pDecoder) {
 		FillHWContext(ctx);
