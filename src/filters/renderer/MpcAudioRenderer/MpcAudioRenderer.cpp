@@ -722,7 +722,12 @@ DWORD CMpcAudioRenderer::RenderThread()
 		CheckBufferStatus();
 
 		DWORD result = -1;
-		if (!m_spatial && m_WasapiMethod == WASAPI_METHOD::PUSH) {
+		bool bSpatialActive = false;
+		{
+			CAutoLock cRenderLock(&m_csRender);
+			bSpatialActive = (m_spatial != nullptr);
+		}
+		if (!bSpatialActive && m_WasapiMethod == WASAPI_METHOD::PUSH) {
 			HRESULT hr = RenderWasapiBuffer();
 			if (hr == AUDCLNT_E_DEVICE_INVALIDATED) {
 				SetReinitializeAudioDevice(TRUE);
@@ -735,7 +740,7 @@ DWORD CMpcAudioRenderer::RenderThread()
 
 		switch (result) {
 			case WAIT_TIMEOUT: // timed out after a 1 second wait
-				if (HasRenderClient() && (m_spatial || m_WasapiMethod == WASAPI_METHOD::EVENT)) {
+				if (HasRenderClient() && (bSpatialActive || m_WasapiMethod == WASAPI_METHOD::EVENT)) {
 					SetReinitializeAudioDevice(TRUE);
 				}
 				break;
@@ -1176,6 +1181,7 @@ STDMETHODIMP CMpcAudioRenderer::CreatePage(const GUID& guid, IPropertyPage** ppP
 // === IMpcAudioRendererFilter
 STDMETHODIMP CMpcAudioRenderer::SaveSettings()
 {
+	CAutoLock cPropsLock(&m_csProps);
 #ifdef REGISTER_FILTER
 	CRegKey key;
 	if (ERROR_SUCCESS == key.Create(HKEY_CURRENT_USER, OPT_REGKEY_AudRend)) {
