@@ -383,6 +383,9 @@ CMpaDecFilter::CMpaDecFilter(LPUNKNOWN lpunk, HRESULT* phr)
 	bool bDRC = m_bDRC.load();
 	profile.ReadBool(OPT_SECTION_MpaDec, OPTION_DRC, bDRC);
 	m_bDRC.store(bDRC);
+	int dualMonoMode = m_dualMonoMode.load();
+	profile.ReadInt(OPT_SECTION_MpaDec, L"DualMonoMode", dualMonoMode);
+	m_dualMonoMode.store(dualMonoMode);
 	profile.ReadBool(OPT_SECTION_MpaDec, OPTION_SPDIF_ac3, m_bSPDIF[ac3]);
 	profile.ReadBool(OPT_SECTION_MpaDec, OPTION_SPDIF_eac3, m_bSPDIF[eac3]);
 	profile.ReadBool(OPT_SECTION_MpaDec, OPTION_SPDIF_truehd, m_bSPDIF[truehd]);
@@ -2670,6 +2673,7 @@ STDMETHODIMP CMpaDecFilter::SaveSettings()
 	CProfile& profile = AfxGetProfile();
 	profile.WriteBool(OPT_SECTION_MpaDec, OPTION_AVSYNC, m_bAVSync);
 	profile.WriteBool(OPT_SECTION_MpaDec, OPTION_DRC, m_bDRC.load());
+	profile.WriteInt(OPT_SECTION_MpaDec, L"DualMonoMode", m_dualMonoMode.load());
 	profile.WriteBool(OPT_SECTION_MpaDec, OPTION_SPDIF_ac3, m_bSPDIF[ac3]);
 	profile.WriteBool(OPT_SECTION_MpaDec, OPTION_SPDIF_eac3, m_bSPDIF[eac3]);
 	profile.WriteBool(OPT_SECTION_MpaDec, OPTION_SPDIF_truehd, m_bSPDIF[truehd]);
