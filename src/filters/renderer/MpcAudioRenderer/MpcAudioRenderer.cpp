@@ -3130,6 +3130,12 @@ HRESULT CMpcAudioRenderer::ReinitializeAudioDevice(BOOL bFullInitialization/* = 
 {
 	DLog(L"CMpcAudioRenderer::ReinitializeAudioDevice()");
 
+	// Clear the requests first: one that arrives from now on needs another pass.
+	m_bNeedReinitialize = FALSE;
+	if (bFullInitialization) {
+		m_bNeedReinitializeFull = FALSE;
+	}
+
 	PauseRendererThread();
 
 	// Same order as CheckMediaType() and CheckWasapiClient().
@@ -3190,8 +3196,6 @@ HRESULT CMpcAudioRenderer::ReinitializeAudioDevice(BOOL bFullInitialization/* = 
 			EndEnumFilters
 		}
 	}
-
-	m_bNeedReinitialize = m_bNeedReinitializeFull = FALSE;
 
 	return hr;
 }
