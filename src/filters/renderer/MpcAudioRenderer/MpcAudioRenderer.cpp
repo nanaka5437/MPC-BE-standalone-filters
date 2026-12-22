@@ -1050,6 +1050,7 @@ STDMETHODIMP CMpcAudioRenderer::OnDeviceStateChanged(__in LPCWSTR pwstrDeviceId,
 {
 	CheckPointer(m_hRenderThread, S_OK);
 
+	CAutoLock cPropsLock(&m_csProps);
 	if (m_strCurrentDeviceId == pwstrDeviceId) {
 		SetReinitializeAudioDevice(TRUE);
 	}
@@ -1957,34 +1958,47 @@ HRESULT CMpcAudioRenderer::GetAudioDevice(const BOOL bForceUseDefaultDevice)
 {
 	CheckPointer(m_pMMDeviceEnumerator, E_FAIL);
 
-	DLog(L"CMpcAudioRenderer::GetAudioDevice() - Target device: '%s'/'%s'", m_DeviceId, m_DeviceName);
+	// The strings are shared with the property page and the device notifications.
+	CString targetId, targetName;
+	{
+		CAutoLock cPropsLock(&m_csProps);
+		targetId   = m_DeviceId;
+		targetName = m_DeviceName;
+		m_strCurrentDeviceId.Empty();
+		m_strCurrentDeviceName.Empty();
+	}
+
+	auto UseDevice = [&](const AudioDevices::device_t& device) {
+		{
+			CAutoLock cPropsLock(&m_csProps);
+			m_strCurrentDeviceId   = device.deviceId;
+			m_strCurrentDeviceName = device.deviceName;
+		}
+		return m_pMMDeviceEnumerator->GetDevice(device.deviceId, &m_pMMDevice);
+	};
+
+	DLog(L"CMpcAudioRenderer::GetAudioDevice() - Target device: '%s'/'%s'", targetId, targetName);
 
 	m_bUseDefaultDevice = FALSE;
-	m_strCurrentDeviceId.Empty();
-	m_strCurrentDeviceName.Empty();
 
-	if (!bForceUseDefaultDevice && !m_DeviceId.IsEmpty()) {
+	if (!bForceUseDefaultDevice && !targetId.IsEmpty()) {
 		AudioDevices::deviceList_t deviceList;
 		if (SUCCEEDED(AudioDevices::GetActiveAudioDevices(m_pMMDeviceEnumerator, &deviceList, nullptr, FALSE))) {
 			DLog(L"CMpcAudioRenderer::GetAudioDevice() - trying by device id");
 			for (const auto& device : deviceList) {
-				if (m_DeviceId == device.deviceId) {
+				if (targetId == device.deviceId) {
 					DLog(L"CMpcAudioRenderer::GetAudioDevice() - Using the device: '%s'/'%s'", device.deviceId, device.deviceName);
 
-					m_strCurrentDeviceId = device.deviceId;
-					m_strCurrentDeviceName = device.deviceName;
-					return m_pMMDeviceEnumerator->GetDevice(m_strCurrentDeviceId, &m_pMMDevice);
+					return UseDevice(device);
 				}
 			}
 
 			DLog(L"CMpcAudioRenderer::GetAudioDevice() - trying by device name");
 			for (const auto& device : deviceList) {
-				if (m_DeviceName == device.deviceName) {
+				if (targetName == device.deviceName) {
 					DLog(L"CMpcAudioRenderer::GetAudioDevice() - Using the device: '%s'/'%s'", device.deviceId, device.deviceName);
 
-					m_strCurrentDeviceId = device.deviceId;
-					m_strCurrentDeviceName = device.deviceName;
-					return m_pMMDeviceEnumerator->GetDevice(m_strCurrentDeviceId, &m_pMMDevice);
+					return UseDevice(device);
 				}
 			}
 		}
@@ -1995,9 +2009,7 @@ HRESULT CMpcAudioRenderer::GetAudioDevice(const BOOL bForceUseDefaultDevice)
 	if (SUCCEEDED(AudioDevices::GetDefaultAudioDevice(m_pMMDeviceEnumerator, device))) {
 		DLog(L"CMpcAudioRenderer::GetAudioDevice() - Using the default device: '%s'/'%s'", device.deviceId, device.deviceName);
 
-		m_strCurrentDeviceId = device.deviceId;
-		m_strCurrentDeviceName = device.deviceName;
-		return m_pMMDeviceEnumerator->GetDevice(m_strCurrentDeviceId, &m_pMMDevice);
+		return UseDevice(device);
 	}
 
 	return E_FAIL;
