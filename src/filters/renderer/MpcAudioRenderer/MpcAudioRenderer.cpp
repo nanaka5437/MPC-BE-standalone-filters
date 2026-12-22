@@ -639,6 +639,7 @@ DWORD WINAPI CMpcAudioRenderer::RenderThreadEntryPoint(LPVOID lpParameter)
 
 HRESULT CMpcAudioRenderer::StopRendererThread()
 {
+	CAutoLock cThreadLock(&m_csRenderThread);
 	if (m_hRenderThread) {
 		SetEvent(m_hStopRenderThreadEvent);
 		if (WaitForSingleObject(m_hRenderThread, 1000) == WAIT_TIMEOUT) {
@@ -654,6 +655,7 @@ HRESULT CMpcAudioRenderer::StopRendererThread()
 
 HRESULT CMpcAudioRenderer::StartRendererThread()
 {
+	CAutoLock cThreadLock(&m_csRenderThread);
 	if (!m_hRenderThread) {
 		m_hRenderThread = ::CreateThread(nullptr, 0, RenderThreadEntryPoint, (LPVOID)this, 0, &m_nThreadId);
 		return m_hRenderThread ? S_OK : E_FAIL;
@@ -667,6 +669,7 @@ HRESULT CMpcAudioRenderer::StartRendererThread()
 
 HRESULT CMpcAudioRenderer::PauseRendererThread()
 {
+	CAutoLock cThreadLock(&m_csRenderThread);
 	if (m_bThreadPaused) {
 		return S_OK;
 	}

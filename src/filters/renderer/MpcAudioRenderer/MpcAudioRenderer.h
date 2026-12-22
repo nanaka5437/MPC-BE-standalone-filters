@@ -314,7 +314,8 @@ private:
 	static DWORD WINAPI RenderThreadEntryPoint(LPVOID lpParameter);
 	DWORD               RenderThread();
 	DWORD               m_nThreadId;
-	BOOL                m_bThreadPaused;
+	CCritSec            m_csRenderThread;
+	std::atomic_bool    m_bThreadPaused;
 	HRESULT             StopRendererThread();
 	HRESULT             StartRendererThread();
 	HRESULT             PauseRendererThread();
