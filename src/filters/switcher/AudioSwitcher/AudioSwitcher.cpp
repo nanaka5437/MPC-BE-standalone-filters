@@ -110,7 +110,8 @@ static DWORD GetChannelLayout(const WAVEFORMATEX* wfe)
 		channel_layout = ((WAVEFORMATEXTENSIBLE*)wfe)->dwChannelMask;
 	}
 
-	if (channel_layout == 0) {
+	// The mixer derives the channel count from the mask, so both must agree.
+	if (channel_layout == 0 || CountBits(channel_layout) != wfe->nChannels) {
 		channel_layout = GetDefChannelMask(wfe->nChannels);
 	}
 
@@ -495,6 +496,9 @@ void CAudioSwitcherFilter::TransformMediaType(CMediaType& mt, const bool bForce1
 
 		WAVEFORMATEX* wfe = (WAVEFORMATEX*)mt.pbFormat;
 		WAVEFORMATEXTENSIBLE* wfex = (WAVEFORMATEXTENSIBLE*)wfe;
+		if (wfe->wFormatTag == WAVE_FORMAT_EXTENSIBLE && mt.cbFormat < sizeof(WAVEFORMATEXTENSIBLE)) {
+			return;
+		}
 
 		SampleFormat sampleformat = GetSampleFormat(wfe);
 		if (sampleformat == SAMPLE_FMT_NONE) {
