@@ -641,11 +641,21 @@ HRESULT CFFAudioDecoder::ReceiveData(std::vector<BYTE>& BuffOut, size_t& outputS
 {
 	HRESULT hr = E_FAIL;
 	const int ret = avcodec_receive_frame(m_pAVCtx, m_pFrame);
-	if (ret == AVERROR_EOF && m_spatialFrame) {
-		if (!m_spatialConverter.Drain(BuffOut, outputSize)) return E_FAIL;
+	if (ret == AVERROR_EOF) {
+		auto& canonical = m_spatialOutput ? BuffOut : m_spatialBuffer;
+		if (!m_spatialConverter.Drain(canonical, outputSize)) return E_FAIL;
 		if (outputSize) {
 			samplefmt = SAMPLE_FMT_FLT;
 			rtStart = INVALID_TIME;
+			if (!m_spatialOutput) {
+				const int inputSamples = static_cast<int>(outputSize / (24 * sizeof(float)));
+				const int capacity = m_Mixer.CalcOutSamples(inputSamples);
+				if (capacity <= 0) return E_INVALIDARG;
+				BuffOut.resize(size_t(capacity) * 8 * sizeof(float));
+				const int count = m_Mixer.Mixing(BuffOut.data(), capacity, canonical.data(), inputSamples);
+				if (count < 0) return E_INVALIDARG;
+				outputSize = size_t(count) * 8 * sizeof(float);
+			}
 			return S_OK;
 		}
 	}
