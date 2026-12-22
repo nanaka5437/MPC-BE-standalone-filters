@@ -59,8 +59,8 @@ LOWPASSPROCESS(double)
 void CBassRedirect::Process_int24(BYTE* p, const int samples)
 {
 	for (int i = 0; i < samples; i++) {
-		int32_t L = (uint32_t)p[0] << 8 | (uint32_t)p[1] << 16 | p[2] << 24;
-		int32_t R = (uint32_t)p[3] << 8 | (uint32_t)p[4] << 16 | p[5] << 24;
+		int32_t L = static_cast<int32_t>((uint32_t)p[0] << 8 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 24);
+		int32_t R = static_cast<int32_t>((uint32_t)p[3] << 8 | (uint32_t)p[4] << 16 | (uint32_t)p[5] << 24);
 
 		float sample = 0.5 * (SAMPLE_int32_to_float(L) + SAMPLE_int32_to_float(R));
 		m_sample = sample * A + m_sample * B;
