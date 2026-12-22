@@ -3097,7 +3097,7 @@ HRESULT CMpcAudioRenderer::StartAudioClient()
 	if (m_spatial) {
 		if (!m_bIsAudioClientStarted) {
 			hr = m_spatial->Start();
-			if (FAILED(hr)) { m_spatialStatus = hr; m_spatialFailed = true; SetReinitializeAudioDevice(); return hr; }
+			if (FAILED(hr)) { m_spatialStatus = hr; m_spatialFailed = true; SetReinitializeAudioDevice(hr == AUDCLNT_E_DEVICE_INVALIDATED || hr == SPTLAUDCLNT_E_RESOURCES_INVALIDATED); return hr; }
 			m_bIsAudioClientStarted = true;
 			if (m_filterState == State_Running && m_pAudioClock)
 				m_pSyncClock->Slave(m_pAudioClock, m_rtStartTime + m_rtCurrentRenderedTime);
@@ -3317,7 +3317,7 @@ HRESULT CMpcAudioRenderer::RenderWasapiBuffer()
 	}
 	const UINT32 nAvailableBytes = numFramesAvailable * m_pWaveFormatExOutput->nBlockAlign;
 	if (FAILED(hr) && m_spatial) {
-		m_spatialStatus = hr; m_spatialFailed = true; SetReinitializeAudioDevice();
+		m_spatialStatus = hr; m_spatialFailed = true; SetReinitializeAudioDevice(hr == AUDCLNT_E_DEVICE_INVALIDATED || hr == SPTLAUDCLNT_E_RESOURCES_INVALIDATED);
 	}
 	if (FAILED(hr)) {
 #if defined(DEBUG_OR_LOG) && DBGLOG_LEVEL > 1
@@ -3430,7 +3430,7 @@ HRESULT CMpcAudioRenderer::RenderWasapiBuffer()
 
 	hr = m_spatial ? m_spatial->End(dwFlags) : m_pRenderClient->ReleaseBuffer(numFramesAvailable, dwFlags);
 	if (FAILED(hr) && m_spatial) {
-		m_spatialStatus = hr; m_spatialFailed = true; SetReinitializeAudioDevice();
+		m_spatialStatus = hr; m_spatialFailed = true; SetReinitializeAudioDevice(hr == AUDCLNT_E_DEVICE_INVALIDATED || hr == SPTLAUDCLNT_E_RESOURCES_INVALIDATED);
 	}
 #if defined(DEBUG_OR_LOG) && DBGLOG_LEVEL > 1
 	if (FAILED(hr)) {
