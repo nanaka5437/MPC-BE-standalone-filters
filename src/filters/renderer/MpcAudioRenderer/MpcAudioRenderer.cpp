@@ -1623,7 +1623,9 @@ HRESULT CMpcAudioRenderer::Transform(IMediaSample *pMediaSample)
 	CheckPointer(m_pWaveFormatExInput, S_FALSE);
 	if (lSize < 0 || lSize % m_pWaveFormatExInput->nBlockAlign) return E_INVALIDARG;
 
-	m_rtLastReceivedSampleTimeEnd = rtStart + SamplesToTime(lSize / m_pWaveFormatExInput->nBlockAlign, m_pWaveFormatExInput) / m_dRate;
+	if (rtStart != INVALID_TIME) {
+		m_rtLastReceivedSampleTimeEnd = rtStart + SamplesToTime(lSize / m_pWaveFormatExInput->nBlockAlign, m_pWaveFormatExInput) / m_dRate;
+	}
 
 	if (!HasRenderClient()) {
 		if (!m_pAudioClient) {
@@ -1829,17 +1831,19 @@ HRESULT CMpcAudioRenderer::Transform(IMediaSample *pMediaSample)
 		if (SUCCEEDED(hr)) {
 			hr = m_AudioFilter.Push(p);
 			if (SUCCEEDED(hr)) {
-				if (m_rtNextFilteredSampleTime != INVALID_TIME) {
-					const auto rtTimeDelta = p->rtStart - m_rtNextFilteredSampleTime;
-					if (std::abs(rtTimeDelta) > 200) {
-						m_rtFilteredSampleTimeOffset += rtTimeDelta;
+				if (p->rtStart != INVALID_TIME) {
+					if (m_rtNextFilteredSampleTime != INVALID_TIME) {
+						const auto rtTimeDelta = p->rtStart - m_rtNextFilteredSampleTime;
+						if (std::abs(rtTimeDelta) > 200) {
+							m_rtFilteredSampleTimeOffset += rtTimeDelta;
 #if defined(DEBUG_OR_LOG) && DBGLOG_LEVEL
-						DLog(L"CMpcAudioRenderer::Transform() - Discontinuity detected while filtering, we are correcting timestamp by %I64d", rtTimeDelta);
+							DLog(L"CMpcAudioRenderer::Transform() - Discontinuity detected while filtering, we are correcting timestamp by %I64d", rtTimeDelta);
 #endif
+						}
 					}
-				}
 
-				m_rtNextFilteredSampleTime = p->rtStart + SamplesToTime(p->size() / m_pWaveFormatExOutput->nBlockAlign, m_pWaveFormatExOutput) / m_dRate;
+					m_rtNextFilteredSampleTime = p->rtStart + SamplesToTime(p->size() / m_pWaveFormatExOutput->nBlockAlign, m_pWaveFormatExOutput) / m_dRate;
+				}
 
 				while (SUCCEEDED(m_AudioFilter.Pull(p))) {
 					p->rtStart += m_rtFilteredSampleTimeOffset;

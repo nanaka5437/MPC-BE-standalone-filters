@@ -306,7 +306,7 @@ HRESULT CAudioFilter::Push(const REFERENCE_TIME time_start, BYTE* pData, const s
 		return E_OUTOFMEMORY;
 	}
 
-	m_pInputFrame->pts = av_rescale(time_start, m_time_base.den, m_time_base.num * UNITS);
+	m_pInputFrame->pts = (time_start == INVALID_TIME) ? AV_NOPTS_VALUE : av_rescale(time_start, m_time_base.den, m_time_base.num * UNITS);
 
 	if (m_inSampleFmt == SAMPLE_FMT_S24 && m_inAvSampleFmt == AV_SAMPLE_FMT_S32) {
 		convert_int24_to_int32((int32_t*)m_pInputFrame->data[0], pData, static_cast<size_t>(nSamples) * m_inChannels);
