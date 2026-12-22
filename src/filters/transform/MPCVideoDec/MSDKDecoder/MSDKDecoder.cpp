@@ -908,6 +908,10 @@ HRESULT CMSDKDecoder::Decode(const BYTE *buffer, int buflen, REFERENCE_TIME rtSt
   // Loop over the decoder to ensure all data is being consumed
   while (1) {
     MVCBuffer *pInputBuffer = GetBuffer();
+    if (!pInputBuffer) {
+      sts = MFX_ERR_MEMORY_ALLOC;
+      break;
+    }
     mfxFrameSurface1 *outsurf = nullptr;
     sts = MFXVideoDECODE_DecodeFrameAsync(m_mfxSession, bFlush ? nullptr : &bs, &pInputBuffer->surface, &outsurf, &sync);
 
