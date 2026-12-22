@@ -1905,7 +1905,9 @@ void CMPCVideoDecFilter::Cleanup()
 void CMPCVideoDecFilter::CleanupD3DResources()
 {
 	if (m_hDevice != INVALID_HANDLE_VALUE) {
-		m_pDeviceManager->CloseDeviceHandle(m_hDevice);
+		if (m_pDeviceManager) {
+			m_pDeviceManager->CloseDeviceHandle(m_hDevice);
+		}
 		m_hDevice = INVALID_HANDLE_VALUE;
 	}
 	m_pDeviceManager.Release();
@@ -5133,7 +5135,7 @@ HRESULT CMPCVideoDecFilter::InitAllocator(IMemAllocator **ppAlloc)
 		// Return the IMemAllocator interface.
 		return m_pDXVA2Allocator->QueryInterface(IID_PPV_ARGS(ppAlloc));
 	} else {
-		return m_pD3D11Decoder->InitAllocator(ppAlloc);
+		return m_pD3D11Decoder ? m_pD3D11Decoder->InitAllocator(ppAlloc) : E_UNEXPECTED;
 	}
 }
 
