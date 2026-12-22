@@ -843,7 +843,7 @@ HRESULT CMSDKDecoder::Decode(const BYTE *buffer, int buflen, REFERENCE_TIME rtSt
       if (nalu.GetType() == NALU_TYPE_EOSEQ || nalu.GetType() == NALU_TYPE_AUD)
         continue;
 
-      if (nalu.GetType() == NALU_TYPE_SEI) {
+      if (nalu.GetType() == NALU_TYPE_SEI && nalu.GetDataLength() > 1) {
         ParseSEI(nalu.GetDataBuffer() + 1, nalu.GetDataLength() - 1, bs.TimeStamp);
       }
 
@@ -921,9 +921,11 @@ HRESULT CMSDKDecoder::Decode(const BYTE *buffer, int buflen, REFERENCE_TIME rtSt
 
     if (sync) {
       MVCBuffer * pOutputBuffer = FindBuffer(outsurf);
-      pOutputBuffer->queued = 1;
-      pOutputBuffer->sync = sync;
-      HandleOutput(pOutputBuffer);
+      if (pOutputBuffer) {
+        pOutputBuffer->queued = 1;
+        pOutputBuffer->sync = sync;
+        HandleOutput(pOutputBuffer);
+      }
       continue;
     }
 
@@ -999,6 +1001,10 @@ MVCBuffer * CMSDKDecoder::GetBuffer()
 
     pBuffer->surface.Data.PitchLow = FFALIGN(m_mfxVideoParams.mfx.FrameInfo.Width, 64);
     pBuffer->surface.Data.Y  = (mfxU8 *)av_malloc(pBuffer->surface.Data.PitchLow * FFALIGN(m_mfxVideoParams.mfx.FrameInfo.Height, 64) * 3 / 2);
+    if (!pBuffer->surface.Data.Y) {
+      delete pBuffer;
+      return nullptr;
+    }
     pBuffer->surface.Data.UV = pBuffer->surface.Data.Y + (pBuffer->surface.Data.PitchLow * FFALIGN(m_mfxVideoParams.mfx.FrameInfo.Height, 64));
 
     m_BufferQueue.push_back(pBuffer);
