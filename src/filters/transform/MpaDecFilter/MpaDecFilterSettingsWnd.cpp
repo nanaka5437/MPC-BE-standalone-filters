@@ -82,22 +82,24 @@ void CMpaDecSettingsWnd::UpdateStatusInfo()
 	m_edtStatus.SetWindowTextW(str);
 }
 
-static WNDPROC OldControlProc;
-static LRESULT CALLBACK ControlProc(HWND control, UINT message, WPARAM wParam, LPARAM lParam)
+static LRESULT CALLBACK ControlProc(HWND control, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData)
 {
 	if (message == WM_KEYDOWN) {
 		if (LOWORD(wParam) == VK_ESCAPE) {
 			return 0;    // just ignore ESCAPE in edit control
 		}
-		if ((LOWORD(wParam)== 'A' || LOWORD(wParam) == 'a')
-				&&(GetKeyState(VK_CONTROL) < 0)) {
+		if ((LOWORD(wParam) == 'A' || LOWORD(wParam) == 'a')
+				&& (GetKeyState(VK_CONTROL) < 0)) {
 			CEdit *pEdit = (CEdit*)CWnd::FromHandle(control);
-			pEdit->SetSel(0, pEdit->GetWindowTextLength(),TRUE);
+			pEdit->SetSel(0, pEdit->GetWindowTextLength(), TRUE);
 			return 0;
 		}
 	}
+	if (message == WM_NCDESTROY) {
+		RemoveWindowSubclass(control, ControlProc, uIdSubclass);
+	}
 
-	return CallWindowProc(OldControlProc, control, message, wParam, lParam); // call edit control's own windowproc
+	return DefSubclassProc(control, message, wParam, lParam);
 }
 
 
@@ -190,8 +192,8 @@ bool CMpaDecSettingsWnd::OnActivate()
 	SetCursor(m_hWnd, IDC_ARROW);
 	SetCursor(m_hWnd, IDC_PP_CHECK_AV_SYNC, IDC_HAND);
 
-	// subclass the edit control
-	OldControlProc = (WNDPROC)SetWindowLongPtrW(m_edtStatus.m_hWnd, GWLP_WNDPROC, (LONG_PTR)ControlProc);
+	// subclass the edit control per window
+	SetWindowSubclass(m_edtStatus.m_hWnd, ControlProc, 1, 0);
 
 	return true;
 }
