@@ -80,7 +80,10 @@ bool CMixer::Init()
 	//av_opt_set_int(m_pSWRCxt,      "precision",       28,               0); // SOXR_VHQ
 
 	// Create Matrix
-	m_matrix_dbl = (double*)av_mallocz(m_in_channels * m_out_channels * sizeof(*m_matrix_dbl));
+	m_matrix_dbl = (double*)av_mallocz(static_cast<size_t>(m_in_channels) * m_out_channels * sizeof(*m_matrix_dbl));
+	if (!m_matrix_dbl) {
+		return false;
+	}
 
 	// special mode that adds empty channels to existing channels
 	if (m_dummy_channels && (m_out_layout & m_in_layout) == m_in_layout) {
