@@ -186,6 +186,7 @@ HRESULT CAC3Encoder::Encode(std::vector<float>& BuffIn, std::vector<BYTE>& BuffO
 		av_packet_unref(m_pPacket);
 		return E_FAIL;
 	}
+	BuffOut.clear();
 	if (got_packet) {
 		BuffOut.assign(m_pPacket->data, m_pPacket->data + m_pPacket->size);
 	}
