@@ -140,7 +140,7 @@ __forceinline static int yuv420yuy2_convert_pixels(const uint8_t* &srcY, const u
     if (shift)
     {                                   /* Y only needs to be dithered if it was > 8 bit */
         xmm6 = _mm_srli_epi16(xmm6, 2); /* Shift dithering coeffs to proper strength */
-        xmm7 = _mm_srli_epi16(xmm6, 2);
+        xmm7 = _mm_srli_epi16(xmm7, 2);
 
         xmm0 = _mm_adds_epu16(xmm0, xmm6);  /* Apply dithering coeffs */
         xmm0 = _mm_srai_epi16(xmm0, shift); /* Shift to 8 bit */
