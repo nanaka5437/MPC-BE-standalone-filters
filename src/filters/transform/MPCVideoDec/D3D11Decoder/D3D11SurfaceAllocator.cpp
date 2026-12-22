@@ -177,6 +177,11 @@ HRESULT CD3D11SurfaceAllocator::Alloc(void)
     for (int i = 0; i < m_lCount; i++)
     {
         AVFrame *pFrame = av_frame_alloc();
+        if (!pFrame)
+        {
+            Free();
+            return E_OUTOFMEMORY;
+        }
         int ret = av_hwframe_get_buffer(m_pFramesCtx, pFrame, 0);
         if (ret < 0)
         {
@@ -188,6 +193,9 @@ HRESULT CD3D11SurfaceAllocator::Alloc(void)
         CD3D11MediaSample *pSample = new CD3D11MediaSample(this, pFrame, &hr);
         if (pSample == nullptr || FAILED(hr))
         {
+            if (pSample == nullptr) {
+                av_frame_free(&pFrame);
+            }
             delete pSample;
             Free();
             return E_FAIL;
