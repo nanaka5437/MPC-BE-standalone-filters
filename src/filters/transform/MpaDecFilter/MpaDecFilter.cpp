@@ -384,7 +384,7 @@ CMpaDecFilter::CMpaDecFilter(LPUNKNOWN lpunk, HRESULT* phr)
 	profile.ReadBool(OPT_SECTION_MpaDec, OPTION_DRC, bDRC);
 	m_bDRC.store(bDRC);
 	int dualMonoMode = m_dualMonoMode.load();
-	profile.ReadInt(OPT_SECTION_MpaDec, L"DualMonoMode", dualMonoMode);
+	profile.ReadInt(OPT_SECTION_MpaDec, L"DualMonoMode", dualMonoMode, DualMono_Both, DualMono_Sub);
 	m_dualMonoMode.store(dualMonoMode);
 	profile.ReadBool(OPT_SECTION_MpaDec, OPTION_SPDIF_ac3, m_bSPDIF[ac3]);
 	profile.ReadBool(OPT_SECTION_MpaDec, OPTION_SPDIF_eac3, m_bSPDIF[eac3]);
