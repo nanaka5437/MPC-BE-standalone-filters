@@ -1491,7 +1491,12 @@ void CStreamSwitcherFilter::SelectInput(CStreamSwitcherInputPin* pInput)
 	m_pInput = nullptr;
 
 	// release blocked GetBuffer in our own allocator & block all Receive
-	for (auto pInput: m_pInputs) {
+	std::vector<CStreamSwitcherInputPin*> inputs;
+	{
+		CAutoLock cPinsLock(&m_csPins);
+		inputs.assign(m_pInputs.begin(), m_pInputs.end());
+	}
+	for (auto pInput: inputs) {
 		CStreamSwitcherInputPin* pPin = pInput;
 		pPin->Block(false);
 		// a few Receive calls can arrive here, but since m_pInput == NULL neighter of them gets delivered
@@ -1721,7 +1726,12 @@ STDMETHODIMP CStreamSwitcherFilter::Enable(long lIndex, DWORD dwFlags)
 	long i = 0;
 	CStreamSwitcherInputPin* pNewInputPin = nullptr;
 
-	for (const auto& pInputPin : m_pInputs) {
+	std::vector<CStreamSwitcherInputPin*> inputs;
+	{
+		CAutoLock cPinsLock(&m_csPins);
+		inputs.assign(m_pInputs.begin(), m_pInputs.end());
+	}
+	for (const auto& pInputPin : inputs) {
 		if (pInputPin->IsConnected()) {
 			if (CComPtr<IAMStreamSelect> pSSF = pInputPin->GetStreamSelectionFilter()) {
 				DWORD cStreams = 0;

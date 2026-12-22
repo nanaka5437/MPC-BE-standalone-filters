@@ -749,6 +749,7 @@ STDMETHODIMP CAudioSwitcherFilter::SetChannelMixer(bool bMixer, int nLayout)
 
 STDMETHODIMP CAudioSwitcherFilter::SetBassRedirect(bool bBassRedirect)
 {
+	CAutoLock cAutoLock(&m_csTransform);
 	m_bBassRedirect = bBassRedirect;
 
 	return S_OK;
@@ -771,6 +772,7 @@ STDMETHODIMP CAudioSwitcherFilter::SetLevels(double dCenterLevel_dB, double dSur
 
 STDMETHODIMP CAudioSwitcherFilter::SetAudioGain(double dGain_dB)
 {
+	CAutoLock cAutoLock(&m_csTransform);
 	dGain_dB = std::clamp(dGain_dB, AUDIO_GAIN_MIN, AUDIO_GAIN_MAX);
 	m_dGainFactor = decibel2factor(dGain_dB);
 
@@ -821,11 +823,13 @@ STDMETHODIMP CAudioSwitcherFilter::SetOutputFormats(int iSampleFormats)
 
 STDMETHODIMP_(REFERENCE_TIME) CAudioSwitcherFilter::GetAudioTimeShift()
 {
+	CAutoLock cAutoLock(&m_csTransform);
 	return m_rtAudioTimeShift;
 }
 
 STDMETHODIMP CAudioSwitcherFilter::SetAudioTimeShift(REFERENCE_TIME rtAudioTimeShift)
 {
+	CAutoLock cAutoLock(&m_csTransform);
 	m_rtAudioTimeShift = rtAudioTimeShift;
 	return S_OK;
 }
@@ -878,6 +882,7 @@ STDMETHODIMP_(int) CAudioSwitcherFilter::GetAudioFilterState()
 
 STDMETHODIMP CAudioSwitcherFilter::SetAudioFiltersNotForStereo(bool bDisableForStereo)
 {
+	CAutoLock cAutoLock(&m_csTransform);
 	m_bAudioFiltersDisableForStereo = bDisableForStereo;
 	return S_OK;
 }
