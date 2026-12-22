@@ -2455,6 +2455,7 @@ HRESULT CMpaDecFilter::SetMediaType(PIN_DIRECTION dir, const CMediaType *pmt)
 		m_dualMonoCapable.store(false);
 		enum AVCodecID nCodecId = FindCodec(pmt->subtype);
 		if (nCodecId != AV_CODEC_ID_NONE) {
+			m_FFAudioDec.SetSpatialOutput(HasSpatialDestination());
 			if (m_FFAudioDec.Init(nCodecId, &m_pInput->CurrentMediaType())) {
 				m_dualMonoCapable.store(nCodecId == AV_CODEC_ID_AAC || nCodecId == AV_CODEC_ID_AAC_LATM);
 				m_FFAudioDec.SetDRC(GetDynamicRangeControl());
