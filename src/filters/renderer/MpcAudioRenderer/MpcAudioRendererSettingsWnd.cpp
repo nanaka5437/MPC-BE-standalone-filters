@@ -53,6 +53,7 @@ bool CMpcAudioRendererSettingsWnd::OnConnect(const std::list<CComQIPtr<IUnknown,
 
 void CMpcAudioRendererSettingsWnd::OnDisconnect()
 {
+	m_pSpatial.Release();
 	m_pMAR.Release();
 }
 
@@ -183,7 +184,12 @@ bool CMpcAudioRendererSettingsWnd::OnApply()
 
 	if (m_pMAR) {
 		CComQIPtr<IMpcAudioRendererSpatial> spatial(m_pMAR);
-		if (spatial) spatial->SetSpatialMode(m_cbSpatialMode.GetCurSel());
+		if (spatial) {
+			const int sel = m_cbSpatialMode.GetCurSel();
+			if (sel == MPC_SPATIAL_AUTO || sel == MPC_SPATIAL_DISABLED) {
+				spatial->SetSpatialMode(sel);
+			}
+		}
 		m_pMAR->SetWasapiMode(m_cbWasapiMode.GetCurSel());
 		m_pMAR->SetWasapiMethod(m_cbWasapiMethod.GetCurSel());
 		m_pMAR->SetDevicePeriod(GetCurItemData(m_cbDevicePeriod));
@@ -195,7 +201,7 @@ bool CMpcAudioRendererSettingsWnd::OnApply()
 		m_pMAR->SetDummyChannels(m_cbDummyChannels.GetCheck());
 		m_pMAR->SetPauseKeepActive(m_cbPauseKeepActive.GetCheck());
 		int idx = m_cbSoundDevice.GetCurSel();
-		if (idx >= 0) {
+		if (idx >= 0 && idx < (int)m_deviceList.size()) {
 			m_pMAR->SetDeviceId(m_deviceList[idx].deviceId, m_deviceList[idx].deviceName);
 		}
 		m_pMAR->SaveSettings();
