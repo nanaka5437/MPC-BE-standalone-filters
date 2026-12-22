@@ -4044,24 +4044,28 @@ HRESULT CMPCVideoDecFilter::FillAVPacket(const BYTE* buffer, int buflen)
 {
 	av_packet_unref(m_pPacket);
 
-	int size = buflen;
+	if (!buffer || buflen < 0) {
+		return E_INVALIDARG;
+	}
+	size_t allocSize = static_cast<size_t>(buflen);
 	if (m_CodecId == AV_CODEC_ID_PRORES) {
 		// code from ffmpeg/libavutil/mem.c -> av_fast_realloc()
-		size = (buflen + AV_INPUT_BUFFER_PADDING_SIZE) + (buflen + AV_INPUT_BUFFER_PADDING_SIZE) / 16 + 32;
+		const size_t padded = allocSize + AV_INPUT_BUFFER_PADDING_SIZE;
+		allocSize = padded + padded / 16 + 32;
 	}
+	if (allocSize > static_cast<size_t>(INT_MAX - AV_INPUT_BUFFER_PADDING_SIZE)) {
+		return E_OUTOFMEMORY;
+	}
+	const int size = static_cast<int>(allocSize);
 
-	if (!m_pParser && size == buflen) {
-		m_pPacket->data = const_cast<uint8_t*>(buffer);
-		m_pPacket->size = buflen;
-	} else {
-		if (av_new_packet(m_pPacket, size) < 0) {
-			return E_OUTOFMEMORY;
-		}
-		memcpy(m_pPacket->data, buffer, buflen);
-		if (size > buflen) {
-			memset(m_pPacket->data + buflen, 0, size - buflen);
-		}
+	if (av_new_packet(m_pPacket, size) < 0) {
+		return E_OUTOFMEMORY;
 	}
+	memcpy(m_pPacket->data, buffer, static_cast<size_t>(buflen));
+	if (size > buflen) {
+		memset(m_pPacket->data + buflen, 0, static_cast<size_t>(size - buflen));
+	}
+	memset(m_pPacket->data + size, 0, static_cast<size_t>(AV_INPUT_BUFFER_PADDING_SIZE));
 
 	return S_OK;
 }
