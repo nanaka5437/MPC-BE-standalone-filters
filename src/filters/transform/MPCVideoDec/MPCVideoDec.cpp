@@ -4658,7 +4658,7 @@ HRESULT CMPCVideoDecFilter::ChangeOutputMediaFormat(int nType, const bool bDrain
 			bool bSent = false;
 			for (int i = 0; i < nNumber * 2; i++) {
 				CMediaType mt;
-				if (SUCCEEDED(GetMediaType(i, &mt)) && pPin->QueryAccept(&mt) == S_OK) {
+				if (GetMediaType(i, &mt) == S_OK && pPin->QueryAccept(&mt) == S_OK) {
 					if (m_nDecoderMode == MODE_SOFTWARE) {
 						bool tryReceiveConnection = true;
 						for (;;) {
@@ -4704,7 +4704,7 @@ HRESULT CMPCVideoDecFilter::ChangeOutputMediaFormat(int nType, const bool bDrain
 			GetOutputFormats(nNumber, &pFormats);
 			for (int i = 0; i < nNumber * 2; i++) {
 				CMediaType mt;
-				if (SUCCEEDED(GetMediaType(i, &mt))) {
+				if (GetMediaType(i, &mt) == S_OK) {
 					hr = pPin->QueryAccept(&mt);
 					if (hr == S_OK) {
 						hr = ReconnectPin(pPin, &mt);
