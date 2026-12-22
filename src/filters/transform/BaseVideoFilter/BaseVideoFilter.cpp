@@ -242,7 +242,7 @@ HRESULT CBaseVideoFilter::ReconnectOutput(int width, int height, bool bForce/* =
 							if (m_bOverlayMixer) {
 								// stupid overlay mixer won't let us know the new pitch...
 								long size = pOut->GetSize();
-								pBMI->biWidth = size ? (size / abs(pBMI->biHeight) * 8 / pBMI->biBitCount) : pBMI->biWidth;
+								pBMI->biWidth = (size && pBMI->biHeight && pBMI->biBitCount) ? (size / abs(pBMI->biHeight) * 8 / pBMI->biBitCount) : pBMI->biWidth;
 							}
 							m_pOutput->SetMediaType(&mt);
 						}
@@ -548,7 +548,7 @@ STDMETHODIMP CBaseVideoInputPin::ReceiveConnection(IPin* pConnector, const AM_ME
 
 		if (FAILED(pMemAllocator->SetProperties(&props, &actual))
 				|| FAILED(pMemAllocator->Commit())
-				|| props.cbBuffer != actual.cbBuffer) {
+				|| props.cbBuffer > actual.cbBuffer) {
 			return E_FAIL;
 		}
 
