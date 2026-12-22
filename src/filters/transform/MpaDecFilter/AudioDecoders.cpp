@@ -324,6 +324,10 @@ std::unique_ptr<BYTE[]> DecodeHdmvLPCM(unsigned& dst_size, SampleFormat& dst_sf,
 		return nullptr;
 	}
 	const unsigned frames = src_size / framesize;
+	if (!frames) {
+		dst_size = 0;
+		return nullptr;
+	}
 
 	dst_size = frames * channels * (bitdepth <= 16 ? 2 : 4); // convert to 16 and 32-bit
 	std::unique_ptr<BYTE[]> dst(new(std::nothrow) BYTE[dst_size]);
