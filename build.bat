@@ -199,8 +199,9 @@ CALL "%~dp0contrib\sign.cmd" %FILES% || (CALL :SubMsg "ERROR" "Problem signing %
 CALL :SubMsg "INFO" "%2 signed successfully."
 
 :Break
+SET "SIGN_ERR=%ERRORLEVEL%"
 POPD
-EXIT /B
+EXIT /B %SIGN_ERR%
 
 :SubCreatePackages
 CALL :SubDetectSevenzipPath
@@ -243,8 +244,10 @@ TITLE Creating archive %ZIP_NAME%.7z...
 START "7z" /B /WAIT "%SEVENZIP%" a -t7z "%PackagesOut%\%MPCBE_VER%\%ZIP_NAME%.7z" "%PCKG_NAME%"^
  -m0=lzma -mx9 -mmt -ms=on
 IF %ERRORLEVEL% NEQ 0 (
+  SET "PKG_ERR=%ERRORLEVEL%"
   CALL :SubMsg "ERROR" "Unable to create %ZIP_NAME%.7z!"
-  EXIT /B %ERRORLEVEL%
+  POPD
+  EXIT /B %PKG_ERR%
 )
 CALL :SubMsg "INFO" "%ZIP_NAME%.7z successfully created"
 
@@ -349,10 +352,12 @@ ECHO.
 ECHO Make sure environments.bat defines MPCBE_MINGW/MPCBE_MSYS and that Visual Studio
 ECHO with the MSBuild, ATL/MFC and VC++ x86/x64 components is installed.
 ECHO. & ECHO.
-ECHO Press any key to exit...
-PAUSE >NUL
+IF /I "%Wait%" == "True" (
+  ECHO Press any key to exit...
+  PAUSE >NUL
+)
 ENDLOCAL
-EXIT /B
+EXIT /B 1
 
 :UnsupportedSwitch
 ECHO.

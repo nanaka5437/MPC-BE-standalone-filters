@@ -20,8 +20,7 @@ IF EXIST "environments.bat" CALL "environments.bat"
 
 IF DEFINED MPCBE_MINGW GOTO VarOk
 ECHO ERROR: Please define MPCBE_MINGW environment variable
-ENDLOCAL
-EXIT /B
+EXIT /B 1
 
 :VarOk
 
@@ -45,8 +44,8 @@ IF EXIST "%MPCBE_MINGW%\mpcbe_libs\lib64\libmingwex.a" (
 )
 COPY /V /Y "%MPCBE_MINGW%\lib\gcc\x86_64-w64-mingw32\%gccver%\libgcc.a" "lib64\"
 
-PAUSE
-EXIT /B
+IF NOT DEFINED CI PAUSE
+EXIT /B 0
 
 :SubGCCVer
 SET gccver=%*
