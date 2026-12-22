@@ -35,7 +35,7 @@ public:
 
 	void Slave(IAudioClock* pAudioClock, const REFERENCE_TIME audioStart);
 	void UnSlave();
-	const bool IsSlave() const { return m_pAudioClock != nullptr; }
+	const bool IsSlave() const { CAutoLock lock(const_cast<CAudioSyncClock*>(this)); return m_pAudioClock != nullptr; }
 	void OffsetAudioClock(const REFERENCE_TIME offsetTime);
 
 private:

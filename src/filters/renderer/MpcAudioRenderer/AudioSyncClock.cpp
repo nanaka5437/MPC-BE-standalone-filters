@@ -65,7 +65,9 @@ void CAudioSyncClock::Slave(IAudioClock* pAudioClock, const REFERENCE_TIME audio
 	m_audioStart = audioStart;
 	m_audioOffset = 0;
 	m_audioStartPosition = 0;
-	m_pAudioClock->GetPosition(&m_audioStartPosition, nullptr);
+	if (FAILED(m_pAudioClock->GetPosition(&m_audioStartPosition, nullptr))) {
+		m_audioStartPosition = 0;
+	}
 }
 
 void CAudioSyncClock::UnSlave()
