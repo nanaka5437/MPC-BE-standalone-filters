@@ -53,6 +53,12 @@ static void InitDSound()
 
 namespace AudioDevices
 {
+	// A device without a readable name is still usable by its ID.
+	static LPCWSTR GetFriendlyName(const PROPVARIANT& var)
+	{
+		return (var.vt == VT_LPWSTR && var.pwszVal) ? var.pwszVal : L"";
+	}
+
 	HRESULT GetActiveAudioDevices(IMMDeviceEnumerator *pMMDeviceEnumerator, deviceList_t* deviceList, UINT* devicesCount, BOOL bIncludeDefault)
 	{
 		if (deviceList) {
@@ -114,9 +120,7 @@ namespace AudioDevices
 						&& SUCCEEDED(endpoint->GetId(&pwszID))
 						&& SUCCEEDED(endpoint->OpenPropertyStore(STGM_READ, &pProps))
 						&& SUCCEEDED(pProps->GetValue(PKEY_Device_FriendlyName, &varName))) {
-					if (varName.vt == VT_LPWSTR && varName.pwszVal) {
-						deviceList->push_back({ varName.pwszVal, pwszID });
-					}
+					deviceList->push_back({ GetFriendlyName(varName), pwszID });
 					PropVariantClear(&varName);
 				}
 
@@ -151,11 +155,10 @@ namespace AudioDevices
 				&& SUCCEEDED(endpoint->GetId(&pwszID))
 				&& SUCCEEDED(endpoint->OpenPropertyStore(STGM_READ, &pProps))
 				&& SUCCEEDED(pProps->GetValue(PKEY_Device_FriendlyName, &varName))) {
-			if (varName.vt == VT_LPWSTR && varName.pwszVal) {
-				device = { varName.pwszVal, pwszID };
-				hr = S_OK;
-			}
+			device = { GetFriendlyName(varName), pwszID };
 			PropVariantClear(&varName);
+
+			hr = S_OK;
 		}
 
 		SAFE_RELEASE(endpoint);
