@@ -2079,6 +2079,9 @@ void CMPCVideoDecFilter::PushSWFrame(SWPipelineFrame frame)
 	{
 		CAutoLock lock(&m_csSWPipeline);
 		if (m_bSWPipelineFlushing) {
+			// We consumed the auto-reset event without using the slot. The worker does not
+			// signal it for an empty queue, so give it back or all later pushes would stall.
+			SetEvent(m_hSWQueueNotFull);
 			av_frame_free(&frame.pFrame);
 			return;
 		}
@@ -3687,12 +3690,13 @@ HRESULT CMPCVideoDecFilter::BeginFlush()
 
 HRESULT CMPCVideoDecFilter::EndFlush()
 {
+	CAutoLock cAutoLock(&m_csReceive);
 	{
+		// Only now no Receive() can still push a frame from before the flush.
 		CAutoLock lock(&m_csSWPipeline);
 		m_bSWPipelineFlushing = false;
 	}
 
-	CAutoLock cAutoLock(&m_csReceive);
 	HRESULT hr =  __super::EndFlush();
 
 	if (m_pAVCtx && avcodec_is_open(m_pAVCtx)) {
