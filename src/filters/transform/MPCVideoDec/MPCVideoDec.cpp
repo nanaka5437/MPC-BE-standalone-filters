@@ -3720,6 +3720,9 @@ HRESULT CMPCVideoDecFilter::NewSegment(REFERENCE_TIME rtStart, REFERENCE_TIME rt
 
 	CAutoLock cAutoLock(&m_csReceive);
 
+	// Frames of the previous segment must reach the renderer before this one starts.
+	DrainSWPipeline();
+
 	m_bResetAfterFlush = false;
 	HRESULT hr = ResetDecoderState(dRate);
 	if (FAILED(hr)) {
