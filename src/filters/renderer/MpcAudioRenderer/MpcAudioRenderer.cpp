@@ -3132,6 +3132,8 @@ HRESULT CMpcAudioRenderer::ReinitializeAudioDevice(BOOL bFullInitialization/* = 
 
 	PauseRendererThread();
 
+	// Same order as CheckMediaType() and CheckWasapiClient().
+	CAutoLock cCheckLock(&m_csCheck);
 	CAutoLock cRenderLock(&m_csRender);
 	CloseSpatial();
 	if (bFullInitialization) m_spatialFailed = false;
