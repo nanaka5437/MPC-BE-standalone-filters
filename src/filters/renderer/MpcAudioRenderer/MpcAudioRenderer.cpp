@@ -1592,13 +1592,13 @@ HRESULT CMpcAudioRenderer::Transform(IMediaSample *pMediaSample)
 		return S_FALSE;
 	}
 
+	// A failure here must not reach the upstream filter, which would stop streaming:
+	// without a render client samples are dropped below until the device is back.
 	if (m_bNeedReinitializeFull) {
-		HRESULT hr = ReinitializeAudioDevice(TRUE);
-		if (FAILED(hr)) return hr;
+		ReinitializeAudioDevice(TRUE);
 	}
 	if (m_bNeedReinitialize) {
-		HRESULT hr = ReinitializeAudioDevice();
-		if (FAILED(hr)) return hr;
+		ReinitializeAudioDevice();
 	}
 
 	CheckBufferStatus();
@@ -1747,7 +1747,7 @@ HRESULT CMpcAudioRenderer::Transform(IMediaSample *pMediaSample)
 			m_TempBuffer.ExtendSize(out_samples * m_output_params.channels * get_bytes_per_sample(m_output_params.sf));
 			out_samples = m_Resampler.Mixing(m_TempBuffer.Data(), out_samples, pMediaBuffer, in_samples);
 			if (!out_samples) {
-				return E_INVALIDARG;
+				return S_FALSE; // the resampler has no output yet
 			}
 			lSize = out_samples * m_output_params.channels * get_bytes_per_sample(m_output_params.sf);
 
