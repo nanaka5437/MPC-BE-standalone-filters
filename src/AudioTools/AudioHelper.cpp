@@ -229,7 +229,7 @@ SampleFormat GetSampleFormat(const WAVEFORMATEX* wfe)
 
 HRESULT convert_to_int16(const SampleFormat sfmt, const unsigned nChannels, const unsigned nSamples, const BYTE* pIn, int16_t* pOut)
 {
-	size_t allsamples = nSamples * nChannels;
+	size_t allsamples = static_cast<size_t>(nSamples) * nChannels;
 
 	switch (sfmt) {
 		case SAMPLE_FMT_U8:
@@ -302,7 +302,7 @@ HRESULT convert_to_int16(const SampleFormat sfmt, const unsigned nChannels, cons
 
 HRESULT convert_to_int24(const SampleFormat sfmt, const unsigned nChannels, const unsigned nSamples, const BYTE* pIn, BYTE* pOut)
 {
-	size_t allsamples = nSamples * nChannels;
+	size_t allsamples = static_cast<size_t>(nSamples) * nChannels;
 
 	switch (sfmt) {
 		case SAMPLE_FMT_U8:
@@ -404,7 +404,7 @@ HRESULT convert_to_int24(const SampleFormat sfmt, const unsigned nChannels, cons
 
 HRESULT convert_to_int32(const SampleFormat sfmt, const unsigned nChannels, const unsigned nSamples, const BYTE* pIn, int32_t* pOut)
 {
-	size_t allsamples = nSamples * nChannels;
+	size_t allsamples = static_cast<size_t>(nSamples) * nChannels;
 
 	switch (sfmt) {
 		case SAMPLE_FMT_U8:
@@ -474,7 +474,7 @@ HRESULT convert_to_int32(const SampleFormat sfmt, const unsigned nChannels, cons
 
 HRESULT convert_to_float(const SampleFormat sfmt, const unsigned nChannels, const unsigned nSamples, const BYTE* pIn, float* pOut)
 {
-	size_t allsamples = nSamples * nChannels;
+	size_t allsamples = static_cast<size_t>(nSamples) * nChannels;
 
 	switch (sfmt) {
 		case SAMPLE_FMT_U8:
@@ -544,7 +544,7 @@ HRESULT convert_to_float(const SampleFormat sfmt, const unsigned nChannels, cons
 
 HRESULT convert_to_planar_float(const SampleFormat sfmt, const unsigned nChannels, const unsigned nSamples, const BYTE* pIn, float* pOut)
 {
-	size_t allsamples = nSamples * nChannels;
+	size_t allsamples = static_cast<size_t>(nSamples) * nChannels;
 
 	switch (sfmt) {
 		case SAMPLE_FMT_U8:
@@ -611,7 +611,7 @@ HRESULT convert_to_planar_float(const SampleFormat sfmt, const unsigned nChannel
 
 HRESULT convert_float_to(const SampleFormat sfmt, const unsigned nChannels, const unsigned nSamples, const float* pIn, BYTE* pOut)
 {
-	size_t allsamples = nSamples * nChannels;
+	size_t allsamples = static_cast<size_t>(nSamples) * nChannels;
 
 	switch (sfmt) {
 		case SAMPLE_FMT_U8:
