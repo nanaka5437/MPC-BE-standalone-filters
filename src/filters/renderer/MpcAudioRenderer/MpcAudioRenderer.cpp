@@ -3593,7 +3593,28 @@ void CMpcAudioRenderer::WaitFinish()
 			break;
 		}
 
-		Sleep(m_hnsBufferDuration / 10000);
+		if (m_filterState == State_Running && !m_bIsAudioClientStarted) {
+			// The idle timer released the device during a pause. No more samples
+			// will arrive in Transform() to start it again, so do it here.
+			if (!HasRenderClient()) {
+				if (!m_pAudioClient) {
+					InitAudioClient();
+				}
+				if (m_pAudioClient) {
+					CheckAudioClient(m_pWaveFormatExInput);
+				}
+				if (!HasRenderClient()) {
+					break;
+				}
+			}
+
+			StartRendererThread();
+			if (FAILED(StartAudioClient())) {
+				break;
+			}
+		}
+
+		Sleep(std::max<DWORD>(1, m_hnsBufferDuration / 10000));
 	}
 }
 
