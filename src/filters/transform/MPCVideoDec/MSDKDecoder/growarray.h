@@ -55,6 +55,7 @@ public:
         free(m_pArray);
         m_pArray = nullptr;
         m_allocated = 0;
+        m_count = 0;
         return E_OUTOFMEMORY;
       }
       m_pArray = pNew;
@@ -98,9 +99,9 @@ public:
     DWORD old = GetCount();
     hr = SetSize(old + dwSize);
     if (SUCCEEDED(hr))
-      memcpy(m_pArray + old, other, dwSize);
+      memcpy(m_pArray + old, other, static_cast<size_t>(dwSize) * sizeof(T));
 
-    return S_OK;
+    return hr;
   }
 
   void Consume(DWORD dwSize)
@@ -111,7 +112,7 @@ public:
       Clear();
     else
     {
-      memmove(m_pArray, m_pArray + dwSize, m_count - dwSize);
+      memmove(m_pArray, m_pArray + dwSize, static_cast<size_t>(m_count - dwSize) * sizeof(T));
       m_count -= dwSize;
     }
   }
