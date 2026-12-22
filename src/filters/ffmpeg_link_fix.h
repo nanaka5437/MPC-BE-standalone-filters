@@ -11,6 +11,7 @@ void *__imp__aligned_free    = _aligned_free;
 void *__imp__sopen  = _sopen;
 void *__imp__wsopen = _wsopen;
 #ifdef _M_IX86
+#include <cmath>
 extern "C" float _acosf(float x) {
 	// hack to avoid error "unresolved external symbol" when linking
 	return std::acos(x);
