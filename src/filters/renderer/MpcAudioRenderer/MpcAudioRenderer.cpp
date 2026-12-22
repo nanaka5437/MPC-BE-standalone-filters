@@ -759,22 +759,9 @@ DWORD CMpcAudioRenderer::RenderThread()
 					ResetEvent(m_hResumeEvent);
 					SetEvent(m_hWaitPauseEvent);
 
-					DWORD resultResume;
-					for (;;) {
-						if (m_bPauseKeepActive && !m_bIsBitstream && !m_bReleaseDeviceIdle && m_pRenderClient) {
-							RenderWasapiBuffer();
-							DWORD waitMs = (m_pWaveFormatExOutput && m_nFramesInBuffer)
-								? (m_nFramesInBuffer * 500u / m_pWaveFormatExOutput->nSamplesPerSec)
-								: 20u;
-							if (waitMs < 10u) waitMs = 10u;
-							resultResume = WaitForMultipleObjects(std::size(resumeHandles), resumeHandles, FALSE, waitMs);
-						} else {
-							resultResume = WaitForMultipleObjects(std::size(resumeHandles), resumeHandles, FALSE, INFINITE);
-						}
-						if (resultResume != WAIT_TIMEOUT) {
-							break;
-						}
-					}
+					// Do not render here: the thread that paused us may hold m_csRender
+					// and replace the audio client until it lets us resume.
+					const DWORD resultResume = WaitForMultipleObjects(std::size(resumeHandles), resumeHandles, FALSE, INFINITE);
 					switch (resultResume) {
 						case WAIT_OBJECT_0: // exit event
 							DLog(L"CMpcAudioRenderer::RenderThread() - exit events");
