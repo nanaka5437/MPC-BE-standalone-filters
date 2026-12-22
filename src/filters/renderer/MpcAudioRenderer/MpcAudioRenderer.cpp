@@ -449,6 +449,17 @@ HRESULT	CMpcAudioRenderer::CheckMediaType(const CMediaType *pmt)
 		return MpcSpatial::ValidFormat(reinterpret_cast<const WAVEFORMATEX*>(pmt->pbFormat), pmt->cbFormat)
 			? S_OK : VFW_E_TYPE_NOT_ACCEPTED;
 	}
+	{
+		const auto wfe = reinterpret_cast<const WAVEFORMATEX*>(pmt->pbFormat);
+		if (pmt->cbFormat < sizeof(WAVEFORMATEX) + wfe->cbSize
+				|| (wfe->wFormatTag == WAVE_FORMAT_EXTENSIBLE && wfe->cbSize < sizeof(WAVEFORMATEXTENSIBLE) - sizeof(WAVEFORMATEX))
+				|| !wfe->nChannels || !wfe->nSamplesPerSec || !wfe->wBitsPerSample
+				|| wfe->nBlockAlign < wfe->nChannels * wfe->wBitsPerSample / 8
+				|| !wfe->nBlockAlign) {
+			DLog(L"CMpcAudioRenderer::CheckMediaType() - invalid wave format");
+			return VFW_E_TYPE_NOT_ACCEPTED;
+		}
+	}
 	// Channel count alone cannot identify the speaker positions.
 	if (reinterpret_cast<const WAVEFORMATEX*>(pmt->pbFormat)->nChannels > 18) return VFW_E_TYPE_NOT_ACCEPTED;
 	if (pmt->subtype != MEDIASUBTYPE_PCM && pmt->subtype != MEDIASUBTYPE_IEEE_FLOAT) {
