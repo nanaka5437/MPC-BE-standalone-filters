@@ -2655,7 +2655,7 @@ HRESULT CMPCVideoDecFilter::InitDecoder(const CMediaType* pmt)
 
 			auto IsAVI = [&]() {
 				ReadSourceHeader();
-				return (m_dwSYNC == FCC('RIFF') && (m_dwSYNC2 == FCC('AVI ') || m_dwSYNC == FCC('AVIX') || m_dwSYNC == FCC('AMV ')));
+				return (m_dwSYNC == FCC('RIFF') && (m_dwSYNC2 == FCC('AVI ') || m_dwSYNC2 == FCC('AVIX') || m_dwSYNC2 == FCC('AMV ')));
 			};
 			auto IsOGG = [&]() {
 				ReadSourceHeader();
@@ -2669,8 +2669,8 @@ HRESULT CMPCVideoDecFilter::InitDecoder(const CMediaType* pmt)
 								|| (m_CodecId == AV_CODEC_ID_MPEG4 && pmt->formattype != FORMAT_MPEG2Video)
 								|| clsidInput == __uuidof(CAviSourceFilter) || clsidInput == __uuidof(CAviSplitterFilter)
 								|| clsidInput == __uuidof(COggSourceFilter) || clsidInput == __uuidof(COggSplitterFilter)
-								|| (m_CodecId == AV_CODEC_ID_HEVC && (clsidInput == __uuidof(CFLVSourceFilter) || clsidInput == __uuidof(CFLVSplitterFilter))
-								|| IsAVI() || IsOGG());
+								|| (m_CodecId == AV_CODEC_ID_HEVC && (clsidInput == __uuidof(CFLVSourceFilter) || clsidInput == __uuidof(CFLVSplitterFilter)))
+								|| IsAVI() || IsOGG();
 			if (!m_bReorderBFrame && (m_CodecId == AV_CODEC_ID_VC1 || m_CodecId == AV_CODEC_ID_WMV3)
 					&& !(clsidInput == __uuidof(CMpegSourceFilter) || clsidInput == __uuidof(CMpegSplitterFilter))) {
 				m_bReorderBFrame = true;
