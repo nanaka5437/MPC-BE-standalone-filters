@@ -760,7 +760,7 @@ HRESULT CMpaDecFilter::ProcessDvdLPCM()
 			return E_FAIL;
 		}
 		if (!dst) {
-			return S_FALSE;
+			return S_OK; // less than one block, keep it and wait for more data
 		}
 
 		m_buff.RemoveHead(m_buff.Size() - src_size);
@@ -774,7 +774,7 @@ HRESULT CMpaDecFilter::ProcessDvdLPCM()
 			return E_FAIL;
 		}
 		if (!dst) {
-			return S_FALSE;
+			return S_OK; // less than one block, keep it and wait for more data
 		}
 
 		m_buff.RemoveHead(m_buff.Size() - src_size);
@@ -803,7 +803,7 @@ HRESULT CMpaDecFilter::ProcessHdmvLPCM() // Blu ray LPCM
 		return E_FAIL;
 	}
 	if (!dst) {
-		return S_FALSE;
+		return S_OK; // less than one block, keep it and wait for more data
 	}
 
 	m_buff.RemoveHead(m_buff.Size() - src_size);

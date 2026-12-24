@@ -62,7 +62,12 @@ std::unique_ptr<BYTE[]> DecodeDvdLPCM(unsigned& dst_size, SampleFormat& dst_sf, 
 	// https://wiki.multimedia.cx/index.php/PCM#DVD_PCM
 
 	const unsigned blocksize = channels * 2 * bitdepth / 8;
-	if (!blocksize || blocksize > src_size) {
+	if (!blocksize || (bitdepth != 16 && bitdepth != 20 && bitdepth != 24)) {
+		return nullptr;
+	}
+	if (blocksize > src_size) {
+		// need more data
+		dst_sf = (bitdepth == 16) ? SAMPLE_FMT_S16 : SAMPLE_FMT_S32;
 		return nullptr;
 	}
 
@@ -105,7 +110,14 @@ std::unique_ptr<BYTE[]> DecodeDvdaLPCM(unsigned& dst_size, SampleFormat& dst_sf,
 	const unsigned raw_group2_factor = a.samplerate1 / a.samplerate2;
 	const unsigned blocksize = raw_group1_size + raw_group2_size / raw_group2_factor;
 
-	if (!blocksize || blocksize > src_size) {
+	if (!blocksize) {
+		return nullptr;
+	}
+
+	const bool is_s16 = (a.bitdepth1 == 16 && a.bitdepth2 == 16 && a.samplerate1 == a.samplerate2);
+	if (blocksize > src_size) {
+		// need more data
+		dst_sf = is_s16 ? SAMPLE_FMT_S16 : SAMPLE_FMT_S32;
 		return nullptr;
 	}
 
@@ -113,7 +125,6 @@ std::unique_ptr<BYTE[]> DecodeDvdaLPCM(unsigned& dst_size, SampleFormat& dst_sf,
 	const unsigned channels = a.channels1 + a.channels2;
 	const unsigned allsamples = blocks * 2 * channels;
 
-	const bool is_s16 = (a.bitdepth1 == 16 && a.bitdepth2 == 16 && a.samplerate1 == a.samplerate2);
 	dst_size = allsamples * (is_s16 ? 2 : 4); // convert to 16 and 32-bit
 	std::unique_ptr<BYTE[]> dst(new(std::nothrow) BYTE[dst_size]);
 	if (!dst) {
@@ -320,12 +331,13 @@ std::unique_ptr<BYTE[]> DecodeHdmvLPCM(unsigned& dst_size, SampleFormat& dst_sf,
 	}
 
 	const unsigned framesize = ((channels + 1) & ~1) * ((bitdepth + 7) / 8);
-	if (!framesize) {
+	if (!framesize || (bitdepth != 16 && bitdepth != 20 && bitdepth != 24)) {
 		return nullptr;
 	}
 	const unsigned frames = src_size / framesize;
 	if (!frames) {
-		dst_size = 0;
+		// need more data
+		dst_sf = (bitdepth == 16) ? SAMPLE_FMT_S16 : SAMPLE_FMT_S32;
 		return nullptr;
 	}
 
