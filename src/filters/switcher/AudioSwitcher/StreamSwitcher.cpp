@@ -908,6 +908,18 @@ STDMETHODIMP CStreamSwitcherInputPin::Receive(IMediaSample* pSample)
 		m_pSSF->m_bOutputFormatChanged = false;
 	}
 
+	// The renderer learns the new format only from the sample that carries it.
+	// If that sample is not delivered, announce the format again with the next one.
+	struct CFormatChangeGuard {
+		bool& bOutputFormatChanged;
+		bool bPending;
+		~CFormatChangeGuard() {
+			if (bPending) {
+				bOutputFormatChanged = true;
+			}
+		}
+	} formatChangeGuard = { m_pSSF->m_bOutputFormatChanged, bFormatChanged };
+
 	if (bFormatChanged || cbBuffer > actual.cbBuffer) {
 		DLog(L"CStreamSwitcherInputPin::Receive(): %s", bFormatChanged ? L"input or output media type changed" : L"cbBuffer > actual.cbBuffer");
 
@@ -970,6 +982,9 @@ STDMETHODIMP CStreamSwitcherInputPin::Receive(IMediaSample* pSample)
 		}
 
 		hr = pOut->Deliver(pOutSample);
+		if (S_OK == hr) {
+			formatChangeGuard.bPending = false;
+		}
 		m_bSampleSkipped = FALSE;
 		//ASSERT(SUCCEEDED(hr));
 	}
