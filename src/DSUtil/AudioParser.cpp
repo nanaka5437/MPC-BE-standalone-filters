@@ -974,7 +974,7 @@ int ParseDTSHDHeader(const BYTE* buf, const int buffsize /* = 0*/, audioframe_t*
 				int nspeakers[8] = { 0 };
 				const UINT spkr_remap_nsets = gb.BitRead(3);
 				for (UINT i = 0; i < spkr_remap_nsets; i++) {
-					nspeakers[i] = gb.BitRead(spkr_mask_nbits);
+					nspeakers[i] = count_chs_for_mask(gb.BitRead(spkr_mask_nbits));
 				}
 				for (UINT i = 0; i < spkr_remap_nsets; i++) {
 					const UINT nch_for_remaps = gb.BitRead(5) + 1;
