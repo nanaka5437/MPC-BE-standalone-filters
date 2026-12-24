@@ -401,7 +401,10 @@ bool CFFAudioDecoder::Init(enum AVCodecID codecID, CMediaType* mediaType)
 
 	m_pParser = av_parser_init(codec_id);
 
-	memset(&m_raData, 0, sizeof(m_raData));
+	if (mediaType) {
+		// On reinit the extradata no longer has the RealAudio header these are parsed from.
+		memset(&m_raData, 0, sizeof(m_raData));
+	}
 
 	if (extradata && extralen) {
 		if (codec_id == AV_CODEC_ID_COOK || codec_id == AV_CODEC_ID_ATRAC3 || codec_id == AV_CODEC_ID_SIPR) {
