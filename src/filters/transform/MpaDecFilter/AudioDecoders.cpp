@@ -220,9 +220,9 @@ std::unique_ptr<BYTE[]> DecodeDvdaLPCM(unsigned& dst_size, SampleFormat& dst_sf,
 					case 20:
 						pcm_group2_pack[pcm_byte_index++] = 0;
 						if (i % 2)
-							pcm_group2_pack[pcm_byte_index++] = buf_inp[4 * a.channels2 + i / 2] & 0x0f;
+							pcm_group2_pack[pcm_byte_index++] = buf_inp[4 * a.channels2 + i / 2] << 4;
 						else
-							pcm_group2_pack[pcm_byte_index++] = buf_inp[4 * a.channels2 + i / 2] >> 4;
+							pcm_group2_pack[pcm_byte_index++] = buf_inp[4 * a.channels2 + i / 2] & 0xf0;
 						pcm_group2_pack[pcm_byte_index++] = buf_inp[2 * i + 1];
 						pcm_group2_pack[pcm_byte_index++] = buf_inp[2 * i];
 						break;
