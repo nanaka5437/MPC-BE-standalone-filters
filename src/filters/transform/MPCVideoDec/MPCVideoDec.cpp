@@ -4194,6 +4194,8 @@ HRESULT CMPCVideoDecFilter::DecodeInternal(AVPacket *avpkt, REFERENCE_TIME rtSta
 				av_frame_unref(frame);
 				continue;
 			}
+			// av_frame_copy_props() appends side data, so drop that of the previous frame.
+			av_frame_unref(m_pFrame);
 			av_frame_copy_props(m_pFrame, m_pHWFrame);
 
 			if (m_pHWFrame->format == m_HWPixFmt && !DXVAState::GetState()) {
