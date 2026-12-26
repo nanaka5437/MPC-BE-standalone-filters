@@ -25,9 +25,9 @@ dual-mono changes retained.
 ## Why this exists
 
 This fork started out carrying a couple of D3D11 decode fixes on top of upstream
-[MPC-BE](https://github.com/Aleksoid1978/MPC-BE), worked out while running
-this decoder under [BonDriver_dantto4k](https://github.com/0p1pkt2/dantto4k)-fed
-4K/8K broadcast streams in [TVTest](https://github.com/DBCTRADO/TVTest):
+[MPC-BE](https://github.com/Aleksoid1978/MPC-BE), developed while testing
+this decoder with 4K/8K broadcast streams in
+[TVTest](https://github.com/DBCTRADO/TVTest):
 
 - A dangling pointer crash on a 4K→8K format switch in the DXVA2/D3D11
   hwaccel packet path (`FillAVPacket`).
